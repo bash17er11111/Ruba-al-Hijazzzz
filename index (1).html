@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>قائمة الطعام</title>
+<style>
+  :root{
+    --red:#d90429;
+    --yellow:#ffd166;
+    --card:#fff;
+    --active-color:#ff6f61;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:sans-serif;
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    background:linear-gradient(180deg,var(--yellow) 0%, #fff 100%);
+    color:#111;
+  }
+  header{
+    background:var(--red);
+    color:white;
+    padding:18px;
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+  }
+  main{
+    padding:18px;
+    max-width:600px;
+    margin:auto;
+    flex:1;
+  }
+  .controls{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .category{
+    background:var(--red);
+    color:white;
+    padding:6px 12px;
+    border-radius:999px;
+    border:0;
+    cursor:pointer;
+    transition: all 0.2s ease;
+  }
+  .category.active{
+    background:var(--active-color);
+    transform: scale(1.1);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    padding:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.08);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:16px;
+  }
+  .card div:first-child{
+    font-weight:700;
+    font-size:18px;
+  }
+  .price{
+    font-size:16px;
+    font-weight:400;
+    margin-left:6px;
+  }
+  .calories{
+    font-size:14px;
+    color:#555;
+    margin-left:4px;
+  }
+  footer{
+    text-align:center;
+    padding:12px;
+    font-size:14px;
+    color:var(--red);
+  }
+</style>
+</head>
+<body>
+
+<header>قائمة الطعام</header>
+
+<button class="backBtn" onclick="history.back()">⬅ العودة</button>
+
+<main>
+  <div class="controls">
+    <button class="category active" data-cat="all">الكل</button>
+    <button class="category" data-cat="main">الأطباق الرئيسية</button>
+    <button class="category" data-cat="side">الإيدامات</button>
+    <button class="category" data-cat="add">الإضافات</button>
+  </div>
+
+  <div class="grid" id="menuGrid"></div>
+</main>
+
+<footer>
+  رقم الطلبات: <strong>0531599866</strong> | 
+</footer>
+
+<script>
+  const items = [
+    {id:1,name:'حبة شواية مع الرز',price:40,cat:'main',cal:3430},
+    {id:2,name:'نص شواية مع الرز',price:20,cat:'main',cal:1520},
+    {id:3,name:'حبة شواية سادة',price:28,cat:'main',cal:1500},
+    {id:4,name:'نص شواية سادة',price:14,cat:'main',cal:750},
+    {id:5,name:'حبة على الفحم مع الرز',price:42,cat:'main',cal:3100},
+    {id:6,name:'نص حبة على فحم مع الرز',price:21,cat:'main',cal:1550},
+    {id:7,name:'حبة على السادة',price:30,cat:'main',cal:1350},
+    {id:8,name:'نص حبة على الفحم سادة',price:15,cat:'main',cal:720},
+    {id:9,name:'ربع كبسة',price:11,cat:'main',cal:920},
+    {id:10,name:'رز سادة',price:6,cat:'main',cal:1250},
+    {id:11,name:'ايدام مصقع',priceLarge:7,priceSmall:5,cat:'side',calLarge:450, calSmall:218},
+    {id:12,name:'ايدام مشكل',priceLarge:7,priceSmall:5,cat:'side',calLarge:260, calSmall:155},
+    {id:13,name:'ايدام بامية',priceLarge:7,priceSmall:5,cat:'side',calLarge:410, calSmall:205},
+    {id:14,name:'ايدام ملوخية',priceLarge:7,priceSmall:5,cat:'side',calLarge:140, calSmall:70},
+    {id:15,name:'ايدام بطاطس',priceLarge:7,priceSmall:5,cat:'side',calLarge:280, calSmall:140},
+    {id:16,name:'ايدام دجاج',priceLarge:12,priceSmall:8,cat:'side',calLarge:620, calSmall:310},
+    {id:17,name:'حلى',price:6,cat:'add',cal:170},
+    {id:18,name:'سلطة لبن',price:3,cat:'add',cal:24},
+    {id:19,name:'سلطة حار',price:3,cat:'add',cal:18},
+    {id:20,name:'حلى جيلي',price:5,cat:'add',cal:120}
+  ];
+
+  const grid = document.getElementById('menuGrid');
+  const categoryButtons = document.querySelectorAll('.category');
+
+  function render(list){
+    grid.innerHTML = '';
+    list.forEach(it=>{
+      const card = document.createElement('div');
+      card.className = 'card';
+      let priceHTML = '';
+      if(it.priceLarge !== undefined && it.priceSmall !== undefined){
+        // عرض السعرين والسعرات لكل منهما بشكل منفصل
+        priceHTML = `
+          <span class="price">${it.priceLarge} ر.س</span> <span class="calories">(${it.calLarge} سعرة حرارية)</span> /
+          <span class="price">${it.priceSmall} ر.س</span> <span class="calories">(${it.calSmall} سعرة حرارية)</span>
+        `;
+      } else {
+        priceHTML = `<span class="price">${it.price} ر.س</span> <span class="calories">(${it.cal} سعرة حرارية)</span>`;
+      }
+      card.innerHTML = `<div>${it.name}</div><div>${priceHTML}</div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  render(items);
+
+  categoryButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      categoryButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const cat = btn.dataset.cat;
+      if(cat==='all') render(items);
+      else render(items.filter(i=>i.cat===cat));
+    });
+  });
+</script>
+</body>
+</html>
